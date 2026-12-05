@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Candle } from '../lib/engine';
-import { formatDateLabel, formatPrice, formatVolume } from '../lib/format';
+import { formatAxisLabel, formatDateLabel, formatPrice, formatVolume } from '../lib/format';
 
 type Props = {
   candles: Candle[];
@@ -199,19 +199,24 @@ export default function PriceChart({ candles, interval, currency, type, height =
           return <rect key={`v${c.t}`} x={x(i) - barW / 2} y={volTop + volH - bh} width={Math.max(1, barW)} height={bh} fill={color} opacity="0.28" rx={0.5} />;
         })}
 
-        {xTickIdx.map((i) => (
-          <text
-            key={`x${i}`}
-            x={Math.min(Math.max(x(i), 20), w - view.padR - 6)}
-            y={height - 3}
-            textAnchor="middle"
-            fontSize="10"
-            fill="#68717E"
-            className="num"
-          >
-            {formatDateLabel(data[i].t, interval)}
-          </text>
-        ))}
+        {xTickIdx.map((i, ti) => {
+          const isFirst = ti === 0;
+          const isLast = ti === xTickIdx.length - 1;
+          const spanDays = (data[data.length - 1].t - data[0].t) / 86400;
+          return (
+            <text
+              key={`x${i}`}
+              x={isFirst ? 0 : isLast ? w - view.padR : x(i)}
+              y={height - 3}
+              textAnchor={isFirst ? 'start' : isLast ? 'end' : 'middle'}
+              fontSize="10"
+              fill="#68717E"
+              className="num"
+            >
+              {formatAxisLabel(data[i].t, interval, spanDays)}
+            </text>
+          );
+        })}
 
         {hover !== null && h && (
           <>

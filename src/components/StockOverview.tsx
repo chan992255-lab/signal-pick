@@ -1,7 +1,7 @@
 import PriceChart from './PriceChart';
 import type { Period } from '../lib/storage';
 import type { StockResponse } from '../lib/api';
-import { currencyUnit, formatPct, formatPrice, formatVolume, formatDateLabel, marketStateLabel } from '../lib/format';
+import { currencyUnit, formatPct, formatPrice, formatVolume, formatDateLabel, formatCompactPrice, marketStateLabel } from '../lib/format';
 import type { Candle } from '../lib/engine';
 
 type Props = {
@@ -102,7 +102,7 @@ export default function StockOverview({
 
         <div className="divider my-4" />
 
-        <div className="grid grid-cols-4 gap-2">
+        <div className="mt-4 grid grid-cols-4 gap-2">
           {[
             { k: '시가', v: q ? formatPrice(q.open, currency) : '—' },
             { k: '고가', v: q ? formatPrice(q.high, currency) : '—', tone: 'up' },
@@ -121,6 +121,17 @@ export default function StockOverview({
             </div>
           ))}
         </div>
+
+        {(q?.fiftyTwoHigh || q?.fiftyTwoLow) && (
+          <div className="mt-3 flex items-center gap-3 border-t border-white/[0.04] pt-2.5 text-[10px] text-[#6E7783]">
+            <span className="whitespace-nowrap">
+              52주 최고 <span className="num font-semibold text-[#F04452]/85">{formatPrice(q?.fiftyTwoHigh, currency)}</span>
+            </span>
+            <span className="whitespace-nowrap">
+              52주 최저 <span className="num font-semibold text-[#3182F6]/85">{formatPrice(q?.fiftyTwoLow, currency)}</span>
+            </span>
+          </div>
+        )}
       </section>
 
       <section className="card overflow-hidden p-4 sm:p-5">
@@ -156,16 +167,16 @@ export default function StockOverview({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-[#7C8695]">
+        <div className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-[10px] text-[#7C8695]">
           {[
             { label: '5일선', v: ma5, color: '#F5C451' },
             { label: '20일선', v: ma20, color: '#4CD7B0' },
             { label: '60일선', v: ma60, color: '#B490F5' },
           ].map((m) => (
-            <div key={m.label} className="flex items-center gap-1.5">
+            <div key={m.label} className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
               <span className="h-[2px] w-3 rounded-full" style={{ background: m.color }} />
               <span>{m.label}</span>
-              <span className="num text-[#A7B1BF]">{m.v ? formatPrice(m.v, currency) : '-'}</span>
+              <span className="num text-[#A7B1BF]">{m.v ? formatCompactPrice(m.v, currency) : '-'}</span>
             </div>
           ))}
         </div>

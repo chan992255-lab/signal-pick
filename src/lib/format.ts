@@ -42,6 +42,27 @@ export function formatDateLabel(ts: number, interval = '1d'): string {
   return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 }
 
+export function formatAxisLabel(ts: number, interval: string, spanDays: number): string {
+  const d = new Date(ts * 1000);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  if (interval.endsWith('m') || interval.endsWith('h')) {
+    return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  }
+  if (spanDays > 300) return `${String(d.getFullYear()).slice(2)}.${mm}`;
+  return `${mm}.${dd}`;
+}
+
+export function formatCompactPrice(v: number | null | undefined, currency = 'KRW'): string {
+  if (v === null || v === undefined || !isFinite(v)) return '-';
+  if (currency === 'KRW') {
+    if (Math.abs(v) >= 1e8) return `${(v / 1e8).toFixed(1)}억`;
+    if (Math.abs(v) >= 1e4) return `${(v / 1e4).toFixed(1)}만`;
+    return Math.round(v).toLocaleString('ko-KR');
+  }
+  return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
+}
+
 export function marketStateLabel(state: string): string {
   switch (state) {
     case 'REGULAR':

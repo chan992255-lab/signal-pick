@@ -52,6 +52,7 @@ export default function App() {
   const [daily, setDaily] = useState<StockResponse | null>(null);
   const [dailyLoading, setDailyLoading] = useState(true);
   const [dailyError, setDailyError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [chart, setChart] = useState<StockResponse | null>(null);
   const [chartLoading, setChartLoading] = useState(false);
   const [news, setNews] = useState<NewsPayload | null>(null);
@@ -123,7 +124,7 @@ export default function App() {
     };
     // name은 뉴스 검색어로만 쓰이므로 종목 변경 시점에만 갱신한다.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [symbol]);
+  }, [symbol, reloadKey]);
 
   // ── 차트 기간 ──
   useEffect(() => {
@@ -151,7 +152,7 @@ export default function App() {
 
   const displayChart = period === '1y' ? daily && { ...daily, interval: '1d' } : chart;
 
-  const analysis = daily?.candles?.length ? analyze(daily.candles, news, horizon) : null;
+  const analysis = daily?.candles?.length ? analyze(daily.candles, news, horizon, daily?.quote?.currency) : null;
 
   const chooseStock = (s: SearchResult) => {
     if (s.symbol === symbol) return;
@@ -307,7 +308,7 @@ export default function App() {
               <div className="mb-3 flex items-center justify-between rounded-xl border border-down/20 bg-down/[0.06] px-3.5 py-3">
                 <p className="text-[11.5px] text-[#A9C6F5]">시세를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.</p>
                 <button
-                  onClick={() => setSymbol((s) => s)}
+                  onClick={() => setReloadKey((k) => k + 1)}
                   className="shrink-0 rounded-lg bg-white/[0.08] px-2.5 py-1.5 text-[11px] font-semibold text-white"
                 >
                   다시 시도

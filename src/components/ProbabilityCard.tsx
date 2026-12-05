@@ -92,7 +92,15 @@ export default function ProbabilityCard({ analysis, horizon, onHorizon, onSave, 
         </div>
 
         <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-white/[0.05] bg-white/[0.025] px-3.5 py-3">
-          <span className="mt-0.5 text-[13px]">{up >= down ? '📈' : '📉'}</span>
+          <span
+            className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md ${
+              up >= down ? 'bg-up/12 text-up' : 'bg-down/12 text-down'
+            }`}
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" className={up >= down ? '' : 'rotate-180'}>
+              <path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </span>
           <div className="min-w-0">
             <p className="text-[13px] font-semibold leading-snug text-[#E6EBF2]">{summary}</p>
             <div className="mt-1.5 flex items-center gap-2 text-[10.5px] text-[#7C8695]">

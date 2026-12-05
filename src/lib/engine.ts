@@ -126,7 +126,7 @@ function volumeRatio(candles: Candle[]): number | null {
   return last5 / prev20;
 }
 
-export function analyze(candles: Candle[], news: NewsPayload | null, horizon: Horizon): Analysis {
+export function analyze(candles: Candle[], news: NewsPayload | null, horizon: Horizon, currency = 'KRW'): Analysis {
   const clean = candles.filter((c) => typeof c.c === 'number' && c.c > 0);
   const price = clean[clean.length - 1]?.c ?? 0;
   const ma5 = sma(clean, 5);
@@ -229,6 +229,7 @@ export function analyze(candles: Candle[], news: NewsPayload | null, horizon: Ho
     trend,
     signals,
     weightSum,
+    currency,
   });
 
   const diff = Math.abs(up - 50);
@@ -290,9 +291,11 @@ function buildReasons(ctx: {
   trend: string;
   signals: { key: string; score: number; weight: number }[];
   weightSum: number;
+  currency: string;
 }): Reason[] {
-  const { price, ma5, ma20, ma60, rsi, mom5, mom20, volRatio, vol, posMa20, newsScore, newsCount, news, signals, weightSum } = ctx;
-  const money = (v: number) => (Math.abs(v) >= 1000 ? Math.round(v).toLocaleString('ko-KR') : v.toFixed(2));
+  const { price, ma5, ma20, ma60, rsi, mom5, mom20, volRatio, vol, posMa20, newsScore, newsCount, news, signals, weightSum, currency } = ctx;
+  const money = (v: number) =>
+    currency === 'KRW' ? `${Math.round(v).toLocaleString('ko-KR')}원` : `$${v.toFixed(2)}`;
   const out: Reason[] = [];
   const rank = (key: string) => {
     const s = signals.find((x) => x.key === key);
@@ -307,7 +310,7 @@ function buildReasons(ctx: {
       tone: aligned ? 'positive' : reversed ? 'negative' : 'neutral',
       tag: '차트 신호',
       title: aligned ? '이동평균선이 정배열이에요' : reversed ? '이동평균선이 역배열이에요' : '이동평균선이 엇갈려 있어요',
-      detail: `5일선 ${money(ma5)}원 · 20일선 ${money(ma20)}원 · 60일선 ${money(ma60)}원. 5일선이 20일선보다 ${Math.abs(gap).toFixed(2)}% ${gap >= 0 ? '위' : '아래'}에 있어요.`,
+      detail: `5일선 ${money(ma5)} · 20일선 ${money(ma20)} · 60일선 ${money(ma60)}. 5일선이 20일선보다 ${Math.abs(gap).toFixed(2)}% ${gap >= 0 ? '위' : '아래'}에 있어요.`,
       strength: rank('ma') * 100,
     });
   }
@@ -317,7 +320,7 @@ function buildReasons(ctx: {
       tone: mom5 > 0.8 ? 'positive' : mom5 < -0.8 ? 'negative' : 'neutral',
       tag: '가격 흐름',
       title: mom5 >= 0 ? `최근 5거래일 ${mom5.toFixed(2)}% 상승` : `최근 5거래일 ${Math.abs(mom5).toFixed(2)}% 하락`,
-      detail: `현재가 ${money(price)}원. 20일 수익률은 ${mom20 !== null ? `${mom20 >= 0 ? '+' : ''}${mom20.toFixed(2)}%` : '-'}이고, 20일선 대비 ${posMa20 !== null ? `${posMa20 >= 0 ? '+' : ''}${posMa20.toFixed(2)}%` : '-'} 위치예요.`,
+      detail: `현재가 ${money(price)}. 20일 수익률은 ${mom20 !== null ? `${mom20 >= 0 ? '+' : ''}${mom20.toFixed(2)}%` : '-'}이고, 20일선 대비 ${posMa20 !== null ? `${posMa20 >= 0 ? '+' : ''}${posMa20.toFixed(2)}%` : '-'} 위치예요.`,
       strength: rank('mom5') * 100,
     });
   }
