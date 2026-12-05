@@ -106,7 +106,7 @@ async function fromNaver(symbol, range, interval) {
     if (minute.length) {
       candles = range === '1d' ? sliceSessions(minute, 1) : sliceSessions(minute, 5);
     } else {
-      candles = daily.slice(-DAILY_COUNT[range === '1d' ? '5d' : range] || 250);
+      candles = daily.slice(-(range === '1d' ? 24 : 6));
       usedInterval = '1d';
     }
   } else if (interval === '1wk') {

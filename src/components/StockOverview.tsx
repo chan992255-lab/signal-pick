@@ -181,6 +181,12 @@ export default function StockOverview({
           ))}
         </div>
 
+        {chart && chart.interval === '1d' && (period === '1d' || period === '1w') && (
+          <p className="mt-1.5 text-[9.5px] text-[#5A6472]">
+            이 종목은 장중 분봉 정보가 없어 최근 일봉 흐름으로 보여드려요.
+          </p>
+        )}
+
         <div className={`relative mt-2 transition-opacity ${chartLoading ? 'opacity-40' : 'opacity-100'}`}>
           {chartLoading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center">
