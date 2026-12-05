@@ -152,7 +152,13 @@ export default function App() {
 
   const displayChart = period === '1y' ? daily && { ...daily, interval: '1d' } : chart;
 
-  const analysis = daily?.candles?.length ? analyze(daily.candles, news, horizon, daily?.quote?.currency) : null;
+  const analysisShort = daily?.candles?.length
+    ? analyze(daily.candles, news, 'short', daily?.quote?.currency)
+    : null;
+  const analysisMid = daily?.candles?.length
+    ? analyze(daily.candles, news, 'mid', daily?.quote?.currency)
+    : null;
+  const analysis = horizon === 'short' ? analysisShort : analysisMid;
 
   const chooseStock = (s: SearchResult) => {
     if (s.symbol === symbol) return;
@@ -181,13 +187,14 @@ export default function App() {
     }
     const now = Date.now();
     const days = h === 'short' ? 7 : 30;
+    const saved = daily?.candles?.length ? analyze(daily.candles, news, h, daily?.quote?.currency) : null;
     const rec: PredictionRecord = {
       id: `sp_${now}`,
       symbol,
       name,
       direction,
       horizon: days as 7 | 30,
-      prob: direction === 'up' ? analysis?.up ?? 50 : analysis?.down ?? 50,
+      prob: direction === 'up' ? saved?.up ?? 50 : saved?.down ?? 50,
       priceAtSave: price,
       currency: daily?.quote?.currency || 'KRW',
       createdAt: now,
@@ -406,7 +413,8 @@ export default function App() {
         onConfirm={savePrediction}
         name={stockName}
         symbol={symbol}
-        analysis={analysis}
+        analysisShort={analysisShort}
+        analysisMid={analysisMid}
         horizon={horizon}
         price={daily?.quote?.price || 0}
         currency={daily?.quote?.currency || 'KRW'}

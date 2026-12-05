@@ -8,21 +8,29 @@ type Props = {
   onConfirm: (direction: 'up' | 'down', horizon: Horizon) => void;
   name: string;
   symbol: string;
-  analysis: Analysis | null;
+  analysisShort: Analysis | null;
+  analysisMid: Analysis | null;
   horizon: Horizon;
   price: number;
   currency: string;
 };
 
-export default function SaveSheet({ open, onClose, onConfirm, name, symbol, analysis, horizon, price, currency }: Props) {
+const josa = (word: string) => {
+  const code = word.charCodeAt(word.length - 1);
+  if (code >= 0xac00 && code <= 0xd7a3) return (code - 0xac00) % 28 !== 0 ? '이' : '가';
+  return '가';
+};
+
+export default function SaveSheet({ open, onClose, onConfirm, name, symbol, analysisShort, analysisMid, horizon, price, currency }: Props) {
   const [direction, setDirection] = useState<'up' | 'down'>('up');
   const [h, setH] = useState<Horizon>(horizon);
 
   useEffect(() => {
     if (!open) return;
-    setDirection((analysis?.up ?? 50) >= 50 ? 'up' : 'down');
+    const a = horizon === 'short' ? analysisShort : analysisMid;
+    setDirection((a?.up ?? 50) >= 50 ? 'up' : 'down');
     setH(horizon);
-  }, [open, analysis?.up, horizon]);
+  }, [open, analysisShort?.up, analysisMid?.up, horizon]);
 
   useEffect(() => {
     if (!open) return;
@@ -38,8 +46,8 @@ export default function SaveSheet({ open, onClose, onConfirm, name, symbol, anal
 
   if (!open) return null;
 
-  const prob = h === 'short' ? analysis?.up : analysis?.up;
-  const myProb = direction === 'up' ? analysis?.up ?? 50 : analysis?.down ?? 50;
+  const a = h === 'short' ? analysisShort : analysisMid;
+  const myProb = direction === 'up' ? a?.up ?? 50 : a?.down ?? 50;
 
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
@@ -83,7 +91,7 @@ export default function SaveSheet({ open, onClose, onConfirm, name, symbol, anal
                 <span className={`text-[12.5px] font-bold ${direction === 'up' ? 'text-up' : 'text-[#B9C2CE]'}`}>상승 예측</span>
                 {direction === 'up' && <span className="text-[10px] text-up">✓</span>}
               </div>
-              <div className="num mt-1 text-[11px] text-[#7C8695]">확률 {analysis?.up ?? '-'}%</div>
+              <div className="num mt-1 text-[11px] text-[#7C8695]">확률 {a?.up ?? '-'}%</div>
             </button>
             <button
               onClick={() => setDirection('down')}
@@ -95,7 +103,7 @@ export default function SaveSheet({ open, onClose, onConfirm, name, symbol, anal
                 <span className={`text-[12.5px] font-bold ${direction === 'down' ? 'text-down' : 'text-[#B9C2CE]'}`}>하락 예측</span>
                 {direction === 'down' && <span className="text-[10px] text-down">✓</span>}
               </div>
-              <div className="num mt-1 text-[11px] text-[#7C8695]">확률 {analysis?.down ?? '-'}%</div>
+              <div className="num mt-1 text-[11px] text-[#7C8695]">확률 {a?.down ?? '-'}%</div>
             </button>
           </div>
         </div>
@@ -123,7 +131,7 @@ export default function SaveSheet({ open, onClose, onConfirm, name, symbol, anal
         </div>
 
         <div className="mt-4 rounded-xl bg-white/[0.03] px-3.5 py-2.5 text-[10.5px] leading-relaxed text-[#7C8695]">
-          {name}이(가) {h === 'short' ? '1주' : '1개월'} 뒤 저장가보다 {direction === 'up' ? '오르면 적중' : '내리면 적중'}으로 기록돼요.
+          {name}{josa(name)} {h === 'short' ? '1주' : '1개월'} 뒤 저장가보다 {direction === 'up' ? '오르면 적중' : '내리면 적중'}으로 기록돼요.
           (확률 {myProb}%)
         </div>
 
