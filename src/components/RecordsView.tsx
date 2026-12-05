@@ -13,6 +13,9 @@ type Props = {
 
 type Filter = 'all' | 'pending' | 'hit' | 'miss';
 
+const money = (v: number, currency: string) =>
+  currency === 'KRW' ? formatPrice(v, 'KRW') : `$${formatPrice(v, 'USD')}`;
+
 export default function RecordsView({ records, onDelete, onCheck, checking, onGoAnalysis }: Props) {
   const [filter, setFilter] = useState<Filter>('all');
   const stats = useMemo(() => score(records), [records]);
@@ -185,12 +188,12 @@ export default function RecordsView({ records, onDelete, onCheck, checking, onGo
                     <span className="num text-[10.5px] text-[#7C8695]">확률 {r.prob}%</span>
                   </div>
                   <div className="num flex items-center gap-1.5 text-[11px]">
-                    <span className="text-[#A7B1BF]">{formatPrice(r.priceAtSave, r.currency)}</span>
+                    <span className="text-[#A7B1BF]">{money(r.priceAtSave, r.currency)}</span>
                     <svg width="9" height="9" viewBox="0 0 12 12" fill="none" className="text-[#5F6B7A]">
                       <path d="M2 6h8M7 3l3 3-3 3" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                     <span className={r.result ? (hit ? 'font-bold text-brand' : 'font-bold text-[#DDE3EC]') : 'text-[#5F6B7A]'}>
-                      {r.priceAtCheck ? formatPrice(r.priceAtCheck, r.currency) : '평가 전'}
+                      {r.priceAtCheck ? money(r.priceAtCheck, r.currency) : '평가 전'}
                     </span>
                     {change !== null && (
                       <span className={change >= 0 ? 'text-up' : 'text-down'}>({formatPct(change, 1)})</span>
