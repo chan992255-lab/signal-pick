@@ -136,7 +136,7 @@ async function fromNaver(symbol, range, interval) {
   return {
     ok: true,
     source: 'live',
-    feed: 'naver',
+    feed: 'market',
     symbol,
     name: quote.name || displayName(symbol),
     range,
@@ -181,7 +181,7 @@ async function fromYahoo(symbol, range, interval) {
     return {
       ok: true,
       source: 'live',
-      feed: 'yahoo',
+      feed: 'market',
       symbol,
       name: displayName(symbol),
       range,
