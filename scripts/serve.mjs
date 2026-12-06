@@ -23,6 +23,7 @@ const API = {
   '/api/stock': '../api/stock.js',
   '/api/news': '../api/news.js',
   '/api/search': '../api/search.js',
+  '/api/picks': '../api/picks.js',
 };
 
 const server = http.createServer(async (req, res) => {

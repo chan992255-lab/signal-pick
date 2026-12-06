@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Candle } from '../lib/engine';
+import type { ForecastPoint } from '../lib/timing';
 import { formatAxisLabel, formatDateLabel, formatPrice, formatVolume } from '../lib/format';
 
 type Props = {
@@ -8,6 +9,7 @@ type Props = {
   currency: string;
   type: 'candle' | 'line';
   height?: number;
+  forecast?: ForecastPoint[];
 };
 
 const UP = '#F04452';
@@ -25,7 +27,7 @@ function movingAverage(candles: Candle[], n: number): (number | null)[] {
   return out;
 }
 
-export default function PriceChart({ candles, interval, currency, type, height = 260 }: Props) {
+export default function PriceChart({ candles, interval, currency, type, height = 260, forecast }: Props) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(360);
   const [hover, setHover] = useState<number | null>(null);
@@ -43,6 +45,7 @@ export default function PriceChart({ candles, interval, currency, type, height =
 
   const view = useMemo(() => {
     const data = candles.slice(-260);
+    const fc = (forecast || []).filter((p) => isFinite(p.price));
     const ma5 = movingAverage(data, 5);
     const ma20 = movingAverage(data, 20);
     const ma60 = movingAverage(data, 60);
@@ -59,6 +62,7 @@ export default function PriceChart({ candles, interval, currency, type, height =
       priceVals.push(c.h, c.l);
     }
     for (const arr of [ma5, ma20, ma60]) for (const v of arr) if (v) priceVals.push(v);
+    for (const p of fc) priceVals.push(p.hi, p.lo);
     let max = Math.max(...priceVals);
     let min = Math.min(...priceVals);
     if (!isFinite(max) || !isFinite(min)) {
@@ -70,9 +74,27 @@ export default function PriceChart({ candles, interval, currency, type, height =
     min -= pad;
 
     const plotW = Math.max(10, w - padL - padR);
-    const step = plotW / Math.max(1, data.length);
+    const total = data.length + fc.length;
+    const step = plotW / Math.max(1, total);
     const x = (i: number) => padL + step * (i + 0.5);
     const y = (v: number) => padTop + ((max - v) / (max - min)) * priceH;
+
+    // 예상 곡선(점선)과 추정 밴드
+    const lastClose = data.length ? data[data.length - 1].c : 0;
+    const fx = (day: number) => x(data.length + day - 1);
+    let forecastLine = '';
+    let forecastBand = '';
+    if (fc.length && data.length) {
+      forecastLine = `M${x(data.length - 1).toFixed(2)} ${y(lastClose).toFixed(2)}`;
+      for (const p of fc) forecastLine += `L${fx(p.day).toFixed(2)} ${y(p.price).toFixed(2)}`;
+      forecastBand = `M${x(data.length - 1).toFixed(2)} ${y(lastClose).toFixed(2)}`;
+      for (const p of fc) forecastBand += `L${fx(p.day).toFixed(2)} ${y(p.hi).toFixed(2)}`;
+      for (let i = fc.length - 1; i >= 0; i -= 1) {
+        forecastBand += `L${fx(fc[i].day).toFixed(2)} ${y(fc[i].lo).toFixed(2)}`;
+      }
+      forecastBand += 'Z';
+    }
+    const forecastUp = fc.length ? (fc[fc.length - 1].price ?? lastClose) >= lastClose : true;
 
     const maxVol = Math.max(1, ...data.map((c) => c.v));
     const volTop = padTop + priceH + 8;
@@ -96,8 +118,8 @@ export default function PriceChart({ candles, interval, currency, type, height =
 
     const barW = Math.max(1.4, Math.min(9, step * 0.62));
 
-    return { data, ma5, ma20, ma60, padL, padR, padTop, priceH, volTop, volH, axisH, plotW, step, x, y, vy, min, max, maxVol, linePath, gridVals, xTickIdx, barW };
-  }, [candles, height, w]);
+    return { data, fc, ma5, ma20, ma60, padL, padR, padTop, priceH, volTop, volH, axisH, plotW, step, x, y, vy, min, max, maxVol, linePath, gridVals, xTickIdx, barW, forecastLine, forecastBand, forecastUp, fx, lastClose };
+  }, [candles, height, w, forecast]);
 
   if (!candles.length) {
     return (
@@ -107,7 +129,7 @@ export default function PriceChart({ candles, interval, currency, type, height =
     );
   }
 
-  const { data, ma5, ma20, ma60, x, y, vy, volTop, volH, padTop, priceH, gridVals, xTickIdx, barW, linePath, maxVol } = view;
+  const { data, fc, ma5, ma20, ma60, x, y, vy, volTop, volH, padTop, priceH, gridVals, xTickIdx, barW, linePath, maxVol, forecastLine, forecastBand, forecastUp, fx, lastClose } = view;
   const last = data[data.length - 1];
   const rising = last.c >= data[0].c;
   const h = hover !== null ? data[hover] : null;
@@ -193,6 +215,30 @@ export default function PriceChart({ candles, interval, currency, type, height =
           <path key={i} d={linePath(m.arr)} fill="none" stroke={m.color} strokeWidth="1.25" opacity="0.9" strokeLinejoin="round" />
         ))}
 
+        {fc.length > 0 && (
+          <g>
+            <path d={forecastBand} fill={forecastUp ? 'rgba(95,216,184,0.10)' : 'rgba(125,176,255,0.10)'} stroke="none" />
+            <path
+              d={forecastLine}
+              fill="none"
+              stroke={forecastUp ? '#5FD8B8' : '#7DB0FF'}
+              strokeWidth="1.5"
+              strokeDasharray="4 3.5"
+              strokeLinecap="round"
+              opacity="0.95"
+            />
+            <circle
+              cx={fx(fc[fc.length - 1].day)}
+              cy={y(fc[fc.length - 1].price)}
+              r="2.6"
+              fill={forecastUp ? '#5FD8B8' : '#7DB0FF'}
+            />
+            <text x={fx(1)} y={Math.min(y(fc[0].hi) - 6, padTop + 10)} fontSize="9" fill={forecastUp ? '#5FD8B8' : '#7DB0FF'} opacity="0.8">
+              예상
+            </text>
+          </g>
+        )}
+
         {data.map((c, i) => {
           const color = c.c >= c.o ? UP : DOWN;
           const bh = Math.max(0.6, (c.v / maxVol) * volH);
@@ -206,9 +252,9 @@ export default function PriceChart({ candles, interval, currency, type, height =
           return (
             <text
               key={`x${i}`}
-              x={isFirst ? 0 : isLast ? w - view.padR : x(i)}
+              x={isFirst ? 0 : x(i)}
               y={height - 3}
-              textAnchor={isFirst ? 'start' : isLast ? 'end' : 'middle'}
+              textAnchor={isFirst ? 'start' : 'middle'}
               fontSize="10"
               fill="#68717E"
               className="num"

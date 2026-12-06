@@ -62,58 +62,65 @@ async function fetchRss(url) {
   }
 }
 
-export default async function handler(req, res) {
-  const symbol = String(req.query?.symbol || '').trim().toUpperCase();
-  if (!/^[A-Z0-9.^=-]{1,20}$/.test(symbol)) return json(res, 400, { ok: false, error: 'invalid symbol' });
-
+// 종목 뉴스(제목+요약)와 감성 집계. 실패하면 throw 한다.
+export async function collectNews(symbol, nameOverride) {
   const stock = findStock(symbol);
-  const name = String(req.query?.name || '').trim() || displayName(symbol);
+  const name = String(nameOverride || '').trim() || displayName(symbol);
   const isKr = /\.(KS|KQ)$/.test(symbol) || stock?.market === 'KR';
   const query = isKr ? `"${name}" 주가` : `"${stock?.en || name}" stock`;
   const url = isKr
     ? `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=ko&gl=KR&ceid=KR:ko`
     : `https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`;
 
-  try {
-    const xml = await fetchRss(url);
-    const raw = parseRss(xml);
-    if (!raw.length) throw new Error('no news');
+  const xml = await fetchRss(url);
+  const raw = parseRss(xml);
+  if (!raw.length) throw new Error('no news');
 
-    const seen = new Set();
-    const items = raw
-      .filter((it) => {
-        if (!it.title || seen.has(it.title)) return false;
-        seen.add(it.title);
-        return true;
-      })
-      .slice(0, 10)
-      .map((it) => {
-        const { score, hits } = scoreText(`${it.title} ${it.description || ''}`);
-        return {
-          title: it.title,
-          link: it.link,
-          source: it.source.replace(/^Google 뉴스$/, '구글 뉴스'),
-          publishedAt: it.publishedAt,
-          sentiment: toneOf(score),
-          rawScore: Number(score.toFixed(2)),
-          hits: hits.slice(0, 4),
-        };
-      });
-
-    const agg = aggregate(items);
-    const summary = summarize(items, agg, name);
-
-    return json(res, 200, {
-      ok: true,
-      source: 'live',
-      symbol,
-      name,
-      items,
-      summary,
-      sentiment: agg,
-      fetchedAt: new Date().toISOString(),
+  const seen = new Set();
+  const items = raw
+    .filter((it) => {
+      if (!it.title || seen.has(it.title)) return false;
+      seen.add(it.title);
+      return true;
+    })
+    .slice(0, 10)
+    .map((it) => {
+      const { score, hits } = scoreText(`${it.title} ${it.description || ''}`);
+      return {
+        title: it.title,
+        link: it.link,
+        source: it.source.replace(/^Google 뉴스$/, '구글 뉴스'),
+        publishedAt: it.publishedAt,
+        sentiment: toneOf(score),
+        rawScore: Number(score.toFixed(2)),
+        hits: hits.slice(0, 4),
+      };
     });
-  } catch (e) {
+
+  const agg = aggregate(items);
+  const summary = summarize(items, agg, name);
+
+  return {
+    ok: true,
+    source: 'live',
+    symbol,
+    name,
+    items,
+    summary,
+    sentiment: agg,
+    fetchedAt: new Date().toISOString(),
+  };
+}
+
+export default async function handler(req, res) {
+  const symbol = String(req.query?.symbol || '').trim().toUpperCase();
+  if (!/^[A-Z0-9.^=-]{1,20}$/.test(symbol)) return json(res, 400, { ok: false, error: 'invalid symbol' });
+
+  const name = String(req.query?.name || '').trim() || displayName(symbol);
+
+  try {
+    return json(res, 200, await collectNews(symbol, name));
+  } catch {
     return json(
       res,
       200,
@@ -128,7 +135,7 @@ export default async function handler(req, res) {
         error: 'news-feed-unavailable',
         fetchedAt: new Date().toISOString(),
       },
-       's-maxage=60'
+      's-maxage=60'
     );
   }
 }

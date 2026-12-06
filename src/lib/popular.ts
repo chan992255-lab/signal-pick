@@ -8,5 +8,6 @@ export const POPULAR = [
   { symbol: 'AAPL', name: '애플' },
   { symbol: '373220.KS', name: 'LG에너지솔루션' },
   { symbol: '068270.KS', name: '셀트리온' },
+  { symbol: '015760.KS', name: '한국전력' },
   { symbol: 'META', name: '메타' },
 ];

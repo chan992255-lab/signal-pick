@@ -1,3 +1,5 @@
+import { KRX_LIST } from './_krx.js';
+
 // 종목 카탈로그: 한글·영문 검색과 표시 이름에 사용한다.
 export const STOCKS = [
   // ── 한국 ──
@@ -18,6 +20,7 @@ export const STOCKS = [
   { symbol: '005490.KS', name: 'POSCO홀딩스', en: 'POSCO Holdings', market: 'KR', sector: '철강' },
   { symbol: '003670.KS', name: '포스코퓨처엠', en: 'POSCO Future M', market: 'KR', sector: '2차전지' },
   { symbol: '096770.KS', name: 'SK이노베이션', en: 'SK Innovation', market: 'KR', sector: '에너지' },
+  { symbol: '015760.KS', name: '한국전력', en: 'KEPCO', market: 'KR', sector: '전력' },
   { symbol: '034730.KS', name: 'SK', en: 'SK Inc.', market: 'KR', sector: '지주' },
   { symbol: '018260.KS', name: '삼성에스디에스', en: 'Samsung SDS', market: 'KR', sector: 'IT서비스' },
   { symbol: '011200.KS', name: 'HMM', en: 'HMM', market: 'KR', sector: '해운' },
@@ -55,6 +58,7 @@ export const STOCKS = [
 export const POPULAR = [
   '005930.KS', '000660.KS', 'NVDA', 'TSLA', '005380.KS', '035420.KS',
   'AAPL', '373220.KS', '068270.KS', 'MSFT', 'META', '000270.KS',
+  '015760.KS',
 ];
 
 const ALIASES = {
@@ -74,6 +78,7 @@ const ALIASES = {
   '005490.KS': ['포스코', 'posco'],
   '003670.KS': ['퓨처엠'],
   '096770.KS': ['sk이노'],
+  '015760.KS': ['한전', 'kepco', 'korea electric'],
   '018260.KS': ['삼성sds', 'sds'],
   '259960.KS': ['배틀그라운드', 'krafton'],
   '036570.KS': ['엔씨', 'ncsoft'],
@@ -94,10 +99,51 @@ const ALIASES = {
   DIS: ['디즈니', 'disney'],
 };
 
+// ── 코스피·코스닥 상장 종목 전체 (검색·표시 이름용) ──
+let krxCache = null;
+
+function krx() {
+  if (krxCache) return krxCache;
+  const bySymbol = new Map();
+  const list = [];
+  for (const line of KRX_LIST) {
+    const [code, name, suffix, rank] = line.split(',');
+    if (!code || !name) continue;
+    const market = suffix === 'KQ' ? 'KQ' : 'KS';
+    const entry = {
+      symbol: `${code}.${market}`,
+      name,
+      en: '',
+      market: 'KR',
+      sector: '',
+      exchange: market === 'KQ' ? 'KOSDAQ' : 'KOSPI',
+      rank: Number(rank) || 9999,
+    };
+    bySymbol.set(entry.symbol, entry);
+    list.push(entry);
+  }
+  krxCache = { bySymbol, list };
+  return krxCache;
+}
+
+const CATALOG_SYMBOLS = new Set(STOCKS.map((s) => s.symbol.toUpperCase()));
+
 export function findStock(symbol) {
   if (!symbol) return null;
   const s = String(symbol).toUpperCase();
-  return STOCKS.find((x) => x.symbol.toUpperCase() === s) || null;
+  const hit = STOCKS.find((x) => x.symbol.toUpperCase() === s);
+  if (hit) return hit;
+  return krx().bySymbol.get(s) || null;
+}
+
+export function krxStats() {
+  let kospi = 0;
+  let kosdaq = 0;
+  for (const e of krx().list) {
+    if (e.exchange === 'KOSDAQ') kosdaq += 1;
+    else kospi += 1;
+  }
+  return { kospi, kosdaq, total: kospi + kosdaq };
 }
 
 export function displayName(symbol) {
@@ -121,8 +167,35 @@ export function searchCurated(q) {
     else if (hay.includes(query)) score = 40;
     if (score > 0) scored.push({ score, s });
   }
+
+  // 코스피·코스닥 상장 종목 전체에서도 찾는다.
+  const numeric = /^[0-9]{4,6}$/.test(query);
+  for (const s of krx().list) {
+    if (CATALOG_SYMBOLS.has(s.symbol)) continue;
+    const name = s.name.toLowerCase();
+    let score = 0;
+    if (s.symbol.toLowerCase() === query) score = 100;
+    else if (numeric && s.symbol.startsWith(query)) score = 88;
+    else if (name === query) score = 94;
+    else if (name.startsWith(query)) score = 78;
+    else if (name.includes(query)) score = 38;
+    if (score > 0) scored.push({ score, s });
+  }
+
+  const rankOf = (s) => {
+    const i = POPULAR.indexOf(s.symbol);
+    return i >= 0 ? i : 100 + (s.rank || 9999);
+  };
+
   return scored
-    .sort((a, b) => b.score - a.score || POPULAR.indexOf(a.s.symbol) - POPULAR.indexOf(b.s.symbol))
-    .slice(0, 8)
-    .map(({ s }) => ({ symbol: s.symbol, name: s.name, en: s.en, market: s.market, sector: s.sector }));
+    .sort((a, b) => b.score - a.score || rankOf(a.s) - rankOf(b.s))
+    .slice(0, 10)
+    .map(({ s }) => ({
+      symbol: s.symbol,
+      name: s.name,
+      en: s.en,
+      market: s.market,
+      sector: s.sector,
+      exchange: s.exchange,
+    }));
 }

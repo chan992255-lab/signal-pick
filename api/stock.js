@@ -136,6 +136,7 @@ async function fromNaver(symbol, range, interval) {
   return {
     ok: true,
     source: 'live',
+    isSample: false,
     feed: 'market',
     symbol,
     name: quote.name || displayName(symbol),
@@ -181,6 +182,7 @@ async function fromYahoo(symbol, range, interval) {
     return {
       ok: true,
       source: 'live',
+      isSample: false,
       feed: 'market',
       symbol,
       name: displayName(symbol),
@@ -235,6 +237,7 @@ export default async function handler(req, res) {
   return json(res, 200, {
     ok: true,
     source: 'sample',
+    isSample: true,
     reason: 'market-feed-unavailable',
     symbol,
     name: displayName(symbol),

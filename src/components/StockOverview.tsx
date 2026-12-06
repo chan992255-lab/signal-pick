@@ -3,6 +3,7 @@ import type { Period } from '../lib/storage';
 import type { StockResponse } from '../lib/api';
 import { currencyUnit, formatPct, formatPrice, formatVolume, formatDateLabel, formatCompactPrice, marketStateLabel } from '../lib/format';
 import type { Candle } from '../lib/engine';
+import type { ForecastPoint } from '../lib/timing';
 
 type Props = {
   stock: StockResponse | null;
@@ -15,6 +16,7 @@ type Props = {
   onChartType: (t: 'candle' | 'line') => void;
   chartLoading: boolean;
   dailyCandles: Candle[];
+  forecast?: ForecastPoint[];
 };
 
 const PERIODS: { id: Period; label: string }[] = [
@@ -41,6 +43,7 @@ export default function StockOverview({
   onChartType,
   chartLoading,
   dailyCandles,
+  forecast,
 }: Props) {
   const q = stock?.quote;
   const up = (q?.changePct ?? 0) >= 0;
@@ -179,6 +182,16 @@ export default function StockOverview({
               <span className="num text-[#A7B1BF]">{m.v ? formatCompactPrice(m.v, currency) : '-'}</span>
             </div>
           ))}
+          {forecast && forecast.length > 0 && chart?.interval === '1d' && (
+            <div className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
+              <span
+                className="h-0 w-3 border-t border-dashed"
+                style={{ borderColor: forecast[forecast.length - 1].price >= (chart.candles[chart.candles.length - 1]?.c ?? 0) ? '#5FD8B8' : '#7DB0FF' }}
+              />
+              <span>예상 흐름</span>
+              <span className="text-[#5A6472]">추정</span>
+            </div>
+          )}
         </div>
 
         {chart && chart.interval === '1d' && (period === '1d' || period === '1w') && (
@@ -199,6 +212,7 @@ export default function StockOverview({
             currency={chart?.quote?.currency || currency}
             type={chartType}
             height={248}
+            forecast={chart?.interval === '1d' ? forecast : undefined}
           />
         </div>
       </section>

@@ -7,8 +7,11 @@ import ProbabilityCard from './components/ProbabilityCard';
 import NewsPanel from './components/NewsPanel';
 import RecordsView from './components/RecordsView';
 import SaveSheet from './components/SaveSheet';
+import PicksSection from './components/PicksSection';
+import TimingCard from './components/TimingCard';
 import { fetchNews, fetchStock, type SearchResult, type StockResponse } from './lib/api';
 import { analyze, type Horizon, type NewsPayload } from './lib/engine';
+import { buildTiming } from './lib/timing';
 import { POPULAR } from './lib/popular';
 import {
   addRecord,
@@ -160,6 +163,11 @@ export default function App() {
     : null;
   const analysis = horizon === 'short' ? analysisShort : analysisMid;
 
+  const timing =
+    daily?.candles?.length && analysisShort
+      ? buildTiming(daily.candles, analysisShort, news, daily?.quote?.currency || 'KRW')
+      : null;
+
   const chooseStock = (s: SearchResult) => {
     if (s.symbol === symbol) return;
     setSymbol(s.symbol);
@@ -301,6 +309,8 @@ export default function App() {
               </div>
             </div>
 
+            <PicksSection onSelect={chooseStock} />
+
             {daily?.source === 'sample' && (
               <div className="mb-3 flex items-start gap-2.5 rounded-xl border border-[#F5C451]/20 bg-[#F5C451]/[0.06] px-3.5 py-2.5">
                 <span className="mt-0.5 text-[12px]">⚠️</span>
@@ -336,7 +346,9 @@ export default function App() {
                   onChartType={setChartType}
                   chartLoading={chartLoading || (period === '1y' && dailyLoading)}
                   dailyCandles={daily?.candles || []}
+                  forecast={timing?.forecast.points}
                 />
+                <TimingCard timing={dailyLoading ? null : timing} />
                 <div className="lg:hidden">
                   <ProbabilityCard
                     analysis={analysis}
