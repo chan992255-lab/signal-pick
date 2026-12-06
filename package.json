@@ -1,9 +1,9 @@
 {
-  "name": "signal-pick",
+  "name": "pulse",
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "시그널픽 (SignalPick) — 주가·뉴스 기반 상승/하락 확률 분석",
+  "description": "펄스 (Pulse) — 주가·뉴스 기반 상승/하락 확률 분석",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

@@ -11,7 +11,12 @@
   </defs>
   <rect width="512" height="512" rx="120" fill="url(#bg)"/>
   <rect x="24" y="24" width="464" height="464" rx="100" fill="none" stroke="rgba(76,215,176,0.18)" stroke-width="2"/>
-  <path d="M96 330 L176 262 L240 300 L316 200 L416 152" fill="none" stroke="url(#g)" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="416" cy="152" r="26" fill="#4CD7B0"/>
-  <path d="M96 396 L416 396" stroke="rgba(255,255,255,0.14)" stroke-width="12" stroke-linecap="round"/>
+  <path
+    d="M96 288H172L202 184L228 360L256 288H416"
+    fill="none"
+    stroke="url(#g)"
+    stroke-width="32"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
 </svg>

@@ -412,7 +412,7 @@ export default function App() {
             본 분석은 과거 시세와 뉴스 데이터를 바탕으로 한 참고용 확률이며, 투자 판단의 책임은 본인에게 있습니다.
           </p>
           <p className="mt-2 text-[10px] text-[#3F4854]">
-            시그널픽 SignalPick · 시장 데이터와 공개 뉴스를 자체 분석 엔진으로 처리합니다 · v1.0
+            펄스 Pulse · 시장 데이터와 공개 뉴스를 자체 분석 엔진으로 처리합니다 · v1.0
           </p>
         </footer>
       </main>

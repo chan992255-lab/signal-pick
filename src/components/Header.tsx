@@ -9,7 +9,7 @@ type Props = {
 };
 
 const TABS: { id: Tab; label: string }[] = [
-  { id: 'analysis', label: '시그널 분석' },
+  { id: 'analysis', label: '확률 분석' },
   { id: 'records', label: '내 예측 기록' },
 ];
 
@@ -21,7 +21,7 @@ export default function Header({ tab, onTab, marketLabel, live }: Props) {
           <Logo size={32} />
           <div className="text-left leading-none">
             <div className="text-[17px] font-extrabold tracking-tight text-white">
-              시그널픽<span className="ml-1 text-[11px] font-semibold tracking-normal text-[#5F6B7A]">SignalPick</span>
+              펄스<span className="ml-1 text-[11px] font-semibold tracking-normal text-[#5F6B7A]">Pulse</span>
             </div>
           </div>
         </button>

@@ -28,7 +28,9 @@ export type Store = {
   settings: Settings;
 };
 
-const KEY = 'signalpick:v1';
+const KEY = 'pulse:v1';
+// 이전 이름(시그널픽) 시절에 저장된 예측 기록을 그대로 이어 쓰기 위한 키
+const LEGACY_KEYS = ['signalpick:v1'];
 
 const DEFAULT: Store = {
   version: 1,
@@ -36,19 +38,42 @@ const DEFAULT: Store = {
   settings: { lastSymbol: '005930.KS', lastHorizon: 'short', lastPeriod: '1m' },
 };
 
-export function loadStore(): Store {
+function emptyStore(): Store {
+  return { ...DEFAULT, records: [], settings: { ...DEFAULT.settings } };
+}
+
+function parseStore(raw: string | null): Store | null {
+  if (!raw) return null;
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return { ...DEFAULT, records: [], settings: { ...DEFAULT.settings } };
     const parsed = JSON.parse(raw) as Store;
-    if (!parsed || parsed.version !== 1) return { ...DEFAULT };
+    if (!parsed || parsed.version !== 1) return null;
     return {
       version: 1,
       records: Array.isArray(parsed.records) ? parsed.records : [],
       settings: { ...DEFAULT.settings, ...(parsed.settings || {}) },
     };
   } catch {
-    return { ...DEFAULT };
+    return null;
+  }
+}
+
+export function loadStore(): Store {
+  try {
+    const current = parseStore(localStorage.getItem(KEY));
+    if (current) return current;
+
+    for (const legacyKey of LEGACY_KEYS) {
+      const legacy = parseStore(localStorage.getItem(legacyKey));
+      if (legacy) {
+        // 새 키로 복사해 두고, 기존 키는 지우지 않고 백업으로 남긴다.
+        saveStore(legacy);
+        return legacy;
+      }
+    }
+
+    return emptyStore();
+  } catch {
+    return emptyStore();
   }
 }
 

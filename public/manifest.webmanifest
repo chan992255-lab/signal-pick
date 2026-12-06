@@ -1,6 +1,6 @@
 {
-  "name": "시그널픽 SignalPick",
-  "short_name": "시그널픽",
+  "name": "펄스 Pulse",
+  "short_name": "펄스",
   "description": "주가 차트와 뉴스를 분석해 상승·하락 확률을 보여주는 주가 예측 앱",
   "start_url": "/",
   "display": "standalone",

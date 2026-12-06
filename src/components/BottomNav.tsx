@@ -6,7 +6,7 @@ export default function BottomNav({ tab, onTab, recordCount }: Props) {
   const items: { id: Tab; label: string; icon: JSX.Element }[] = [
     {
       id: 'analysis',
-      label: '시그널 분석',
+      label: '확률 분석',
       icon: (
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none">
           <path

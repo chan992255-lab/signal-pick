@@ -10,13 +10,12 @@ export default function Logo({ size = 30 }: { size?: number }) {
       <rect width="40" height="40" rx="11" fill="#0F1A17" />
       <rect x="1" y="1" width="38" height="38" rx="10" stroke="rgba(76,215,176,0.25)" strokeWidth="1" fill="none" />
       <path
-        d="M7.5 26.5L14 21.2L19 24.3L25 16.6L32.5 13"
+        d="M7.5 22.5H13.4L15.8 14.4L17.8 28.1L20 22.5H32.5"
         stroke="url(#lg-mark)"
-        strokeWidth="2.6"
+        strokeWidth="2.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="32.5" cy="13" r="2.4" fill="#7DEBCB" />
     </svg>
   );
 }
