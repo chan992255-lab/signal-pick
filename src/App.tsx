@@ -46,7 +46,7 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('analysis');
   const [symbol, setSymbol] = useState(store.settings.lastSymbol || '005930.KS');
   const [name, setName] = useState(
-    () => POPULAR.find((p) => p.symbol === (store.settings.lastSymbol || '005930.KS'))?.name || '삼성전자'
+    () => POPULAR.find((p) => p.symbol === (store.settings.lastSymbol || '005930.KS'))?.name || ''
   );
   const [period, setPeriod] = useState<Period>(store.settings.lastPeriod || '1m');
   const [chartType, setChartType] = useState<'candle' | 'line'>('candle');
@@ -276,7 +276,7 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tab]);
 
-  const stockName = name;
+  const stockName = name || symbol.replace(/\.(KS|KQ)$/, '');
 
   return (
     <div className="min-h-screen">
