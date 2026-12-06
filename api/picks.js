@@ -34,13 +34,11 @@ const money = (v, currency) => (currency === 'KRW' ? Math.round(v) : Number(v.to
 
 function commentLines(score, newsCount, positive, negative) {
   const { ma5, ma20, rsi, mom5, volRatio } = score.indicators;
-  const maText =
-    ma5 && ma20 ? `5일선이 20일선 ${ma5 >= ma20 ? '위' : '아래'}에서 ${ma5 >= ma20 ? '지지' : '눌림'}` : '이평선 데이터 부족';
+  const maText = ma5 && ma20 ? `5일선 ${ma5 >= ma20 ? '>' : '<'} 20일선` : '이평선 부족';
   const rsiText = rsi !== null ? `RSI ${rsi.toFixed(0)}` : 'RSI -';
-  const momText = mom5 !== null ? `최근 5일 ${mom5 >= 0 ? '+' : ''}${mom5.toFixed(1)}%` : '5일 흐름 -';
-  const volText = volRatio !== null ? `거래량 20일 평균의 ${volRatio.toFixed(2)}배` : '거래량 평균 대비 -';
-  const newsText =
-    newsCount > 0 ? `뉴스 ${newsCount}건 중 긍정 ${positive}·부정 ${negative}` : '최근 뉴스 확보 부족';
+  const momText = mom5 !== null ? `5일 ${mom5 >= 0 ? '+' : ''}${mom5.toFixed(1)}%` : '5일 -';
+  const volText = volRatio !== null ? `거래량 ${volRatio.toFixed(2)}배` : '거래량 -';
+  const newsText = newsCount > 0 ? `뉴스 긍정 ${positive}·부정 ${negative}` : '뉴스 부족';
   return [`${maText} · ${rsiText} · ${momText}`, `${volText} · ${newsText}`];
 }
 

@@ -53,7 +53,7 @@ export default function PicksSection({ onSelect }: Props) {
           </span>
           <h2 className="text-[14px] font-bold text-white">오늘의 펀드매니저 추천</h2>
         </div>
-        <span className="text-[10px] text-[#5F6B7A]">시세·차트·뉴스로 매일 다시 계산</span>
+        <span className="text-[10px] text-[#5F6B7A]">매일 재계산</span>
       </div>
 
       <div className="hide-scroll -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
@@ -106,7 +106,7 @@ export default function PicksSection({ onSelect }: Props) {
 
                 <div className="mt-2 space-y-0.5">
                   {p.points.map((line, i) => (
-                    <p key={i} className="truncate text-[10.5px] leading-relaxed text-[#8A94A2]">
+                    <p key={i} className="text-[10.5px] leading-relaxed text-[#8A94A2]">
                       · {line}
                     </p>
                   ))}
