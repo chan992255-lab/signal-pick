@@ -56,10 +56,10 @@ export default function PicksSection({ onSelect }: Props) {
         <span className="text-[10px] text-[#5F6B7A]">시세·차트·뉴스로 매일 다시 계산</span>
       </div>
 
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="hide-scroll -mx-4 flex snap-x snap-mandatory gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-4">
         {picks === null
           ? [0, 1, 2, 3].map((i) => (
-              <div key={i} className="card h-[134px] animate-pulse p-4">
+              <div key={i} className="card h-[134px] w-[244px] shrink-0 animate-pulse p-4 sm:w-auto">
                 <div className="h-3 w-20 rounded bg-white/[0.06]" />
                 <div className="mt-3 h-6 w-28 rounded bg-white/[0.06]" />
                 <div className="mt-3 h-3 w-full rounded bg-white/[0.04]" />
@@ -69,7 +69,7 @@ export default function PicksSection({ onSelect }: Props) {
               <button
                 key={p.symbol}
                 onClick={() => onSelect({ symbol: p.symbol, name: p.name, market: p.market })}
-                className="card tap group p-3.5 text-left transition-colors hover:border-white/[0.12]"
+                className="card tap group w-[244px] shrink-0 snap-start p-3.5 text-left transition-colors hover:border-white/[0.12] sm:w-auto"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
